@@ -61,7 +61,7 @@ private:
      * @brief Core FFT algorithm (Cooley-Tukey)
      * Performs recrusive FFT on data
      */
-    static void fft_recursive(std::vector<std::complex<double>>& data);
+    static void fft_recursive(std::vector<std::complex<double>>& data, int n);
 
     /**
      * @brief Core FFT algorithm (Cooley-Tukey)

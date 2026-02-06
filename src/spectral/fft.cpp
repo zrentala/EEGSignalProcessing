@@ -113,21 +113,30 @@ void FFT::bit_reverse_copy(std::vector<std::complex<double>>& data) {
     }
 }
 
-void FFT::fft_recursive(std::vector<std::complex<double>>& data) {
-    // TODO: Implement iterative FFT with butterfly operations
-    //
-    // Iterate through stages (log2(N) stages total)
-    // At each stage s, combine pairs of s-point DFTs into 2s-point DFTs
-    //
-    // Butterfly operation:
-    //   X[k]     = X_even[k] + W * X_odd[k]
-    //   X[k+N/2] = X_even[k] - W * X_odd[k]
-    // where W = twiddle factor
-    // unsigned int N = data.size();
-    // if (N == 1) {
-    //     return data;
-    // }
-    throw std::runtime_error("fft_iterative() not implemented yet!");
+using cpx = std::complex<double>;
+static void fft_rec_it(std::vector<cpx>::iterator begin,
+                       std::vector<cpx>::iterator end)
+{
+    int n = std::distance(begin, end);
+    if (n == 1) return;
+
+    auto mid = begin + n / 2;
+
+    fft_rec_it(begin, mid);   // first half
+    fft_rec_it(mid, end);     // second half
+
+    for (int k = 0; k < n / 2; k++) {
+        std::complex<double> p = begin[k];
+        std::complex<double> q = twiddle_factor(k, n) * begin[k + n/2];
+        begin[k] = p + q;
+        begin[k + n / 2] = p - q;
+    }
+}
+
+
+
+void FFT::fft_recursive(std::vector<std::complex<double>>& data, int n) {
+    fft_rec_it(data.begin(), data.begin() + n);
 }
 
 void FFT::fft_iterative(std::vector<std::complex<double>>& data) {
